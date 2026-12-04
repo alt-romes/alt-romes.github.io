@@ -337,31 +337,31 @@ away.</p>
 depth-first search. The representation of our problem space lends itself better
 to a depth-first traversal since it matches a naive recursive traversal.</p>
 <p>Solver-wise, a breadth-first search is guaranteed to find a solution with the
-fewer number of moves since, starting from <span class="math inline"><em>d</em> = 0</span>, it searchs all boards reachable
-within <span class="math inline"><em>d</em></span> moves before proceeding to traverse the boards reachable with <span class="math inline"><em>d</em> + 1</span>
+fewer number of moves since, starting from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>, it searchs all boards reachable
+within <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> moves before proceeding to traverse the boards reachable with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>
 moves, until a solution is found. However, a breadth-first search requires all
 nodes at a given depth <em>d</em> to be kept in memory to later expand into the next
-depth <span class="math inline"><em>d</em> + 1</span>, when the traversal at depth <span class="math inline"><em>d</em></span> is finished.</p>
+depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>, when the traversal at depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> is finished.</p>
 <p>For a <em>node branching factor</em> <em>b</em>, where <em>b</em> in Shuffdle is the average amount
 of boards reachable from a single configuration, breadth-first search has space
-complexity <span class="math inline"><em>O</em>(<em>b</em><sup><em>d</em></sup>)</span>. The initial board has only 5 reachable configurations, and
+complexity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math>. The initial board has only 5 reachable configurations, and
 a board with two center rows with interleaved holes would have 18, so let’s
-ballpark the branching factor to 10. At depth 10 we’d need <span class="math inline">10<sup>10</sup></span> boards in
+ballpark the branching factor to 10. At depth 10 we’d need <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>10</mn></msup><annotation encoding="application/x-tex">10^10</annotation></semantics></math> boards in
 memory – and most Shuffdle puzzles need at least 20 moves to be solved. At 4
 bytes per board (a very compact representation), this means a wildly impractical
-40GB of boards at depth=10. The worst-case time complexity is also <span class="math inline"><em>O</em>(<em>b</em><sup><em>d</em></sup>)</span>,
-since it will explore <span class="math inline"><em>b</em> + <em>b</em><sup>2</sup> + <em>b</em><sup>3</sup> + ... + <em>b</em><sup><em>d</em></sup></span> boards.</p>
+40GB of boards at depth=10. The worst-case time complexity is also <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math>,
+since it will explore <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>3</mn></msup><mo>+</mo><mi>.</mi><mi>.</mi><mi>.</mi><mo>+</mo><msup><mi>b</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">b + b^2 + b^3 + ... + b^d</annotation></semantics></math> boards.</p>
 <p>Depth-first search avoids the memory limitation of breadth-first search, but, in
 contrast, does not necessarily find the shortest path to a solution. Depth-first
-search works by, starting from <span class="math inline"><em>d</em> = 0</span>, exploring one board at depth <span class="math inline"><em>d</em></span>, then
-exploring another reachable board at depth <span class="math inline"><em>d</em> + 1</span>, then another at depth <span class="math inline"><em>d</em> + 2</span>, and
+search works by, starting from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>, exploring one board at depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>, then
+exploring another reachable board at depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>, then another at depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">d+2</annotation></semantics></math>, and
 so on, until a depth cutoff is reached. In our case the cutoff could be the 50
 moves limit. When the cutoff is reached, depth-first search backtracks to the
 last board explored at the previous depth and tries a not-yet-explored board
 reachable from that one. Therefore, we must keep in memory only the path of
-explored nodes until depth <span class="math inline"><em>d</em></span> – i.e. the space complexity is <span class="math inline"><em>O</em>(<em>d</em>)</span>. In the
+explored nodes until depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> – i.e. the space complexity is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d)</annotation></semantics></math>. In the
 worst case, all nodes must still be explored, so the time complexity is still
-<span class="math inline"><em>O</em>(<em>b</em><sup><em>d</em></sup>)</span><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>b</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(b^d)</annotation></semantics></math><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.</p>
 <figure>
 <img src="https://imgs.xkcd.com/comics/depth_and_breadth.png" alt="Fig 1. XKCD on BFS vs DFS" />
 <figcaption aria-hidden="true">Fig 1. XKCD on BFS vs DFS</figcaption>
@@ -398,19 +398,19 @@ answer – we’re still exploring way too many nodes for it to terminate in
 practical time – and even if we did, it would most likely not be an optimal
 solution.</p>
 <h2 data-number="2.3" id="iterative-deepening-depth-first-search"><span class="header-section-number">2.3</span> Iterative Deepening Depth-first Search</h2>
-<p>There is an algorithm which preserves the constant space complexity (<span class="math inline"><em>O</em>(<em>d</em>)</span>)
+<p>There is an algorithm which preserves the constant space complexity (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d)</annotation></semantics></math>)
 characteristics of depth-first search, but which also guarantees an optimal
 solution – it’s called <em>depth-first iterative deepening</em>.</p>
 <p>Depth-first iterative deepening (DFID) is a pretty self explanatory name. Do a
-depth-first search with depth <span class="math inline">1</span>, then discard previous results and do a
-depth-first search to depth <span class="math inline">2</span>, then to depth <span class="math inline">3</span>, and so on until a goal state
+depth-first search with depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, then discard previous results and do a
+depth-first search to depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>, then to depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>, and so on until a goal state
 is found.</p>
 <p>This algorithm guarantees the optimal solution will be found since we expand all
 nodes at any depth before moving on to the next – yet, at any given point,
-we’re still doing a depth-first search, thus using <span class="math inline"><em>O</em>(<em>d</em>)</span> space.</p>
+we’re still doing a depth-first search, thus using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d)</annotation></semantics></math> space.</p>
 <p>The disadvantage of DFID is performing the same computation multiple times
-redundantly, always re-doing the work to get to layer <span class="math inline"><em>d</em></span> when moving from the
-iteration on depth <span class="math inline"><em>d</em></span> to <span class="math inline"><em>d</em> + 1</span>. This may seem very innefficient, but
+redundantly, always re-doing the work to get to layer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> when moving from the
+iteration on depth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>. This may seem very innefficient, but
 Korf presents an analysis showing that this wasted computation does not
 affect the asymptotic growth of the runtime for exponential tree searches <a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>.</p>
 <blockquote>
@@ -451,13 +451,13 @@ practical time.</p>
 <p>By adding a <code>Debug.Trace.trace</code> to print the depth at which we’re looking we can
 see it reaches depth 6-7 fast enough, but then isn’t able to look through all
 the nodes at that depth to move on to the 8th layer. Layer 7 will already have
-probably more than <span class="math inline">10<sup>7</sup></span> nodes – 10 million nodes, which take too long to
+probably more than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>7</mn></msup><annotation encoding="application/x-tex">10^7</annotation></semantics></math> nodes – 10 million nodes, which take too long to
 process. Granted, we could improve the board representation to be much more
 compact and make the win-condition check much faster, but let’s instead continue
 improving the algorithm for now.</p>
 <h1 data-number="3" id="solving-shuffdle-with-ida"><span class="header-section-number">3</span> Solving Shuffdle with IDA*</h1>
 <p>Depth-first iterative-deepening will naively search through the entire problem
-space using constant space <span class="math inline"><em>O</em>(<em>d</em>)</span> and, <em>if it terminates</em>, guarantees that an
+space using constant space <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(d)</annotation></semantics></math> and, <em>if it terminates</em>, guarantees that an
 optimal solution is found. Those are pretty good properties! The problem is that
 on problem spaces as large as ours, it’s quite unlikely that it will terminate
 as there are simply too many nodes to go through.</p>
@@ -473,12 +473,12 @@ IDA* will traverse <em>best-first</em> down the problem space until a certain
 of any given node is computed by the heuristic function.
 Successive iterations of IDA* correspond to increasing values of the total cost
 of the path, rather than increasing depth.
-For A*, the cost of any node <span class="math inline"><em>n</em></span> factors in the following two values:</p>
+For A*, the cost of any node <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> factors in the following two values:</p>
 <ul>
-<li>The cost to reach that node, <span class="math inline"><em>g</em>(<em>n</em>)</span></li>
-<li>The estimated cost to reach the goal from that node, <span class="math inline"><em>h</em>(<em>n</em>)</span></li>
+<li>The cost to reach that node, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(n)</annotation></semantics></math></li>
+<li>The estimated cost to reach the goal from that node, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">h(n)</annotation></semantics></math></li>
 </ul>
-<p>The total cost is given by <span class="math inline"><em>f</em>(<em>n</em>) = <em>g</em>(<em>n</em>) + <em>h</em>(<em>n</em>)</span>. If the heuristic is
+<p>The total cost is given by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>h</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(n) = g(n) + h(n)</annotation></semantics></math>. If the heuristic is
 <a href="https://en.wikipedia.org/wiki/Admissible_heuristic"><em>admissible</em></a>, i.e. if the
 estimated cost to reach the goal is never an overestimation of the real cost,
 IDA* will always find the optimal solution/cheapest path.</p>
@@ -542,8 +542,8 @@ sort every node’s children by increasing cost, and <code>[100, 200...]</code> 
 infinite list of thresholds increasing in steps of 100.
 Also worthy of note is that Haskell’s <code>sortBy</code> function is lazy, which means
 that if we only explore at the first element of the node’s children, we will
-only pay for sorting that one element, which can be done in <span class="math inline"><em>O</em>(<em>n</em>)</span> time as
-opposed to <span class="math inline"><em>O</em>(<em>n</em> * <em>l</em><em>o</em><em>g</em><em>n</em>)</span> for sorting the whole list. Since traversing the best
+only pay for sorting that one element, which can be done in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math> time as
+opposed to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>*</mo><mi>l</mi><mi>o</mi><mi>g</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n*log n)</annotation></semantics></math> for sorting the whole list. Since traversing the best
 nodes first will lead to a solution faster, this means we’ll likely avoid a lot
 of sorting, because of laziness, for free.</p>
 <p>Annotating the infinite problem space tree with the cost of each node amounts to
@@ -566,11 +566,11 @@ goal word to their respective positions in the bottom row:</p>
 <li id="fn1"><p>As one might’ve guessed, the initial board is simply
 generated from the <em>goal state</em> by randomly taking moves until the last row is
 empty.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>Our graph is a tree, so the branching factor <span class="math inline"><em>b</em></span> is the same as the
-so-called edge branching factor <span class="math inline"><em>e</em></span>. However, in general, a problem space graph
+<li id="fn2"><p>Our graph is a tree, so the branching factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> is the same as the
+so-called edge branching factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>. However, in general, a problem space graph
 may have more than one edge branching to the same node. When there is the
 difference, it is more correct to attribute to depth-first search a time
-complexity of <span class="math inline"><em>O</em>(<em>e</em><sup><em>d</em></sup>)</span>. If <span class="math inline"><em>e</em> &gt; <em>b</em></span>, depth-first search may have a larger time
+complexity of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mi>d</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(e^d)</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>&gt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">e &gt; b</annotation></semantics></math>, depth-first search may have a larger time
 complexity than breadth-first search.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn3"><p><em>Depth-First Iterative-Deepening: An Optimal Admissible Tree Search</em> (1985)<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
