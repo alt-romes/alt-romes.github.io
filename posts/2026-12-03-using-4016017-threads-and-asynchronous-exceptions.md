@@ -2,7 +2,7 @@
 
 title: "Using 4016017 threads and asynchronous exceptions to solve ADC1.1"
 
-tags: haskell concurrency advent-of-code
+tags: haskell concurrency
 description: "A cursed solution to Advent of Code 1.1 which yields surprisingly
               good insights about Haskell asynchronous exceptions and (interruptible) masking"
 
@@ -28,7 +28,7 @@ main = print . product . map (read . head) . take 3 . reverse
              . sortOn length . group . sort . lines =<< readFile "i"
 ```
 
-The input is given in a file I called `i`, and it's just a list of numbers like:
+The input is given in a file called `i`, and it's just a list of numbers like:
 
 ```txt
 100
@@ -43,8 +43,8 @@ problem is simply to take the three numbers occurring more often and taking
 their product. The "official" input has 2004 lines.
 
 This solution should be easy to read, even for non-Haskellers. Just read it
-from right to left starting with `readFile "i"` (because `f . g` stands for
-function composition, i.e. `(\x -> f(g(x)))`).
+right to left, starting with `readFile` (because `f . g` stands for function
+composition, "f after g").
 
 # Let's get crazy
 
@@ -94,8 +94,69 @@ will work roughly like this:
 
 # The devil is in the deadlocks
 
-And also in making sure the threads don't just abort when they receive an
+How do we implement this? It takes just about 30 Haskell lines! (And a lot of
+care to not deadlock the heck out of them).
+Let's start with the exception type we'll throw to other threads:
 
+```haskell
+data N = N ThreadId Int
+  deriving (Show, Exception)
+```
+
+An `N thread_id 333` is an exception capturing the id of the thread throwing
+that exception and the number assigned to that thread.
+
+The main thread reads the input as lines and creates an IO reference to
+accumulate the results as the workers throw them to us. Then, it spawns one
+thread per input number and sets up one catch frame per worker. At the end, it
+takes the 3 most-recent (thus most-occurring) numbers and multiplies them
+(`product`):
+
+```haskell
+main = do
+  numbers <- lines <$> readFile "i"
+  results <- newIORef []
+
+  mid <- myThreadId
+
+  uninterruptibleMask $ \unmask -> mdo
+    ts <- mapM (\t -> forkIOWithUnmask (worker mid ts t)) numbers
+    catchN (\(N _ m) -> modifyIORef results (m:)) unmask ts
+
+  print . product . take 3 =<< readIORef results
+```
+
+The lines which are interesting to unpack capture the
+do-not-use-this-in-production-ever idiom beautifully:
+```haskell
+  uninterruptibleMask $ \unmask -> mdo
+    ts <- mapM (\t -> forkIOWithUnmask (worker mid ts t)) numbers
+    catchN (\(N _ m) -> modifyIORef results (m:)) unmask ts
+```
+
+1. The veil of `uninterruptibleMask` means we are unkillable^[Please, please,
+   do not use uninterruptibleMask gratuitously. You almost, almost always want
+   interruptible operations to be interruptible, even when masked.
+   See [The Haskell Unfolder Episode 15: interruptible operations](https://www.youtube.com/live/VpYC-uixrEQ?si=lRp5lA8u-H8C2u7-)
+   for an in-depth explanation.]. Anyone trying to throw
+   us an exception will block waiting to throw, and we won't receive any
+   of them! Even a ^C won't interrupt us for now. The `unmask` value allows
+   us to go back to full-exception-receiving mode.
+
+2. We `forkIOWithUnmask` one thread per number, which spawns a thread and gives
+   the worker an action to *unmask* exceptions as well.
+
+3. Now, all workers have been spawned, and we will block waiting to catch $N$
+   exceptions, one per worker. Every time we're ready to receive the next
+   exception, we'll call `unmask` (inside `catchN`).
+
+   The `(\(N _ m) -> modifyIORef results (m:))` is the handler run when an `N
+   tid m` exception is thrown to main. It simply accumulates the thrown number
+   `m` in the results list stored in the IO reference.
+
+4. Did you notice the list of thread-ids constructed from spawning all the
+   workers (`ts`) is fed as an input to each worker itself? Such is the dark
+   magic of [RecursiveDo](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/recursive_do.html).
 
 # Conclusion
 
@@ -103,58 +164,50 @@ Here's the full code:
 
 ```haskell
 {-# LANGUAGE RecursiveDo, ViewPatterns, DeriveAnyClass #-}
-import GHC.Conc.Sync
-import System.IO
 import Data.IORef
 import Control.Monad
 import Control.Concurrent
-import Control.Concurrent.STM
 import Control.Exception
+import GHC.Conc.Sync
 
-data N = N ThreadId Int deriving (Show, Exception)
+data N = N ThreadId Int
+  deriving (Show, Exception)
 
-interruptibly_wait = threadDelay 200_000_000_000
+catchN handler unmask = foldr c (unmask wait) . zipWith const [0..]
+  where
+    wait = forever (threadDelay maxBound)
+    c i a = a `catch` \e -> do
+                 handler e
+                 when (i > 0) (unmask wait)
 
-catchN :: Exception e => (e -> IO ()) -> (forall a. IO a -> IO a) -> [ThreadId] -> IO ()
-catchN handle unmask xs = do
-  count <- newIORef 0
-  let what e = do
-        modifyIORef count (+1)
-        handle e
-        c <- readIORef count
-        unless (c == length xs)
-          (unmask interruptibly_wait)
-  foldr (const (`catch` what)) (unmask interruptibly_wait) xs
+-- uninterruptible masking state is inherited from main
+worker sink ws (read -> n) (unmask :: forall a. IO a -> IO a) = do
+  me    <- myThreadId
+  group <- newIORef []
 
-go :: ThreadId -> [ThreadId] -> String -> (forall a. IO a -> IO a) -> IO ()
-go mid ws (read -> n) unmask = do -- already masked uninterruptible b.c. forkIO inherits it
-  me  <- myThreadId
-  ref <- newIORef []
-  let what (N f m) | m == n = modifyIORef ref (f:)
-                   | otherwise = pure ()
+  mapM (\w -> forkIO (throwTo w (N me n))) ws {- forkIO: don't deadlock -}
+  catchN (\(N f m) -> when (m == n) (modifyIORef group (f:))) unmask ws
 
-  mapM_ (forkIO {- throwTo will block throwing to uninterruptibly masked workers -} . (`throwTo` N me n)) ws
-  catchN what unmask ws
+  friends <- filter (/= me) <$> readIORef group
 
-  friends <- filter (/= me) <$> readIORef ref
-  putStrLn $ "Worker " ++ show me ++ " has n friends " ++ show (length friends)
   let leader = all (\f -> fromThreadId f < fromThreadId me) friends
   when leader $ do
-    mapM (\_ -> throwTo mid (N me 0){-to match expected-}) friends
+    mapM (\_ -> throwTo sink (N me 0)) friends
     threadDelay ((length friends + 1)*1_000_000)
-    throwTo mid (N me n)
+    throwTo sink (N me n)
 
-main = uninterruptibleMask $ \unmask -> mdo
+main = do
+  numbers <- lines <$> readFile "i"
+  results <- newIORef []
+
   mid <- myThreadId
-  ts  <- mapM (\t -> forkIOWithUnmask (go mid ts t)) . lines =<< readFile "i"
 
-  whack <- newIORef []
-  let tahw (N _ m) = modifyIORef whack (m:)
+  uninterruptibleMask $ \unmask -> mdo
+    ts <- mapM (\t -> forkIOWithUnmask (worker mid ts t)) numbers
+    catchN (\(N _ m) -> modifyIORef results (m:)) unmask ts
 
-  catchN tahw unmask ts
+  print . product . take 3 =<< readIORef results
 
-  values <- readIORef whack
-  print . product . take 3 $ values
 ```
 
 *Note: this, and all the code, was written fully by me, human.*
