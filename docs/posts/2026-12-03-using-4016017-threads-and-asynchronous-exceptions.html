@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Using 4016017 threads and asynchronous exceptions to solve ADC1.1</title>
     
-    <meta name="description" content="A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (interruptible) masking">
+    <meta name="description" content="A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (uninterruptible) masking">
     
     <link rel="stylesheet" href="../css/default.css" />
     <link rel="stylesheet" href="../css/clay.css" />
@@ -14,7 +14,7 @@
     <!-- open graph -->
     <meta property="og:title" content="Using 4016017 threads and asynchronous exceptions to solve ADC1.1" />
     
-    <meta property="og:description" content="A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (interruptible) masking" />
+    <meta property="og:description" content="A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (uninterruptible) masking" />
     
 
     
@@ -54,7 +54,7 @@
     </p>
   </div>
   
-  <p class="description">A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (interruptible) masking</p>
+  <p class="description">A cursed solution to Advent of Code 1.1 which yields surprisingly good insights about Haskell asynchronous exceptions and (uninterruptible) masking</p>
   
   
   <ul class="tags">
@@ -67,7 +67,7 @@
 <article>
   <p>Once in a while I feel like doing something silly.</p>
 <p>So… here’s a solution to the first and easiest Advent of Code challenge using
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> threads and asynchronous exceptions, interruptible masking, and even
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> threads and asynchronous exceptions, uninterruptible masking, and even
 IO-fixpoints.</p>
 <p>Beware! The Haskell in this post is not for the faint of heart.</p>
 <h1 data-number="1" id="the-obvious-solution"><span class="header-section-number">1</span> The obvious solution</h1>
@@ -176,10 +176,11 @@ do-not-use-this-in-production-ever idiom beautifully:</p>
 <ol type="1">
 <li><p>The veil of <code>uninterruptibleMask</code> means we are unkillable<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. Anyone trying to throw
 us an exception will block waiting to throw, and we won’t receive any
-of them! Even a <code>^C</code> won’t interrupt us for now. The <code>unmask</code> value allows
-us to go back to full-exception-receiving mode.</p></li>
-<li><p>We <code>forkIOWithUnmask</code> one thread per number, which spawns a thread and gives
-the worker an action to <em>unmask</em> exceptions as well.</p></li>
+of them! Even a <code>^C</code> won’t interrupt us for now. The <code>unmask</code> function
+brought into scope allows us to go back to full-exception-receiving mode.</p></li>
+<li><p>We <code>forkIOWithUnmask</code> one thread per number. This spawns a thread with a
+worker that receives the number (<code>t</code>), the main thread id (<code>mid</code>), the
+worker ids (<code>ts</code>) and an <code>unmask</code> action.</p></li>
 <li><p>Now, all workers have been spawned, and we will block waiting to catch <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 exceptions, one per worker. Every time we’re ready to receive the next
 exception, we’ll call <code>unmask</code> (inside <code>catchN</code>).</p>
@@ -216,7 +217,7 @@ new threads per each of the 2004 workers :).</p></li>
 (<code>f</code>) and that worker’s number (<code>m</code>). If we have the same number, we add <code>f</code>
 to our list of workers with the same numbers. We’ll call them our friends.</p></li>
 </ul>
-<p>Each the worker will determine whether they are a leader (the thread
+<p>Each worker will determine whether they are a leader (the thread
 responsible for communicating the number shared by a group of threads to main),
 or not a leader. Each worker determines this independently by comparing its
 thread id against its friends. The thread with the highest
@@ -233,12 +234,13 @@ thread id against its friends. The thread with the highest
 because main is expecting one exception per worker. Secondly, it sleeps an
 amount of time proportional to the amount of friends (aka the amount of
 occurrences of that number). This means a number with more occurrences will be
-delivered later to main. The last delivered number is the one with most
-occurrences!</p>
+delivered later to main. Only afterwards, it throws its number to main. The
+last thrown number is the one with most occurrences!</p>
 <p>Finally, we have <code>catchN</code>, which just waits forever <em>unmasked</em> (<code>unmask wait</code>)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> times, until an exception is thrown <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> times (if we hadn’t <em>unmasked</em> the
-wait, no exception would ever arrive). On the last <code>catch</code>, we stop waiting
-(this is when <code>i &gt; 0</code>).</p>
+wait, no exception would ever arrive). Every time the exception arrives, it
+aborts the wait, and runs the catch handler. On the last <code>catch</code>, we stop
+waiting (this is when <code>i &gt; 0</code>).</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>catchN handler unmask <span class="ot">=</span> <span class="fu">foldr</span> c (unmask wait) <span class="op">.</span> <span class="fu">zipWith</span> <span class="fu">const</span> [<span class="dv">0</span><span class="op">..</span>]</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    wait <span class="ot">=</span> forever (threadDelay <span class="fu">maxBound</span>)</span>
@@ -252,18 +254,18 @@ two major deadlocks while implementing this:</p>
 <ol type="1">
 <li><p>The first was forgetting that <code>throwTo</code> blocks until the exception can be
 delivered to the thread. Since every worker is uninterruptibly masked,
-throwing to them blocks inside the uninterruptible mask.</p>
+throwing to them would block inside the uninterruptible mask.</p>
 <p>The solution is to <code>forkIO</code> a thread to do the <code>throwTo</code>. That forked thread
 will be blocked, but the worker will move on. When it is done, it will
-unmask and all the threads waiting to deliver exceptions will start to
+unmask, and all the threads waiting to deliver exceptions will start to
 succeed.</p></li>
 <li><p>My second mistake was forgetting that a forked thread inherits the masked
-state of its parent. So, the <code>forkIO</code> under main’s <code>uninterruptibleMask</code>
+state of its parent. So, the <code>forkIO</code> being under main’s <code>uninterruptibleMask</code>
 means every worker is already uninterruptibly masked.</p>
 <p>Not accounting for this, I had a second <code>uninterruptibleMask</code> in the worker,
-and then its corresponding <code>unmask</code> was only unmasking the innermost mask,
-but the worker would still be masked because of the inherited mask,
-resulting in countless issues.</p></li>
+and then its corresponding <code>unmask</code> was only unmasking the innermost mask.
+The worker would still be masked because of the inherited mask when I was
+expecting it to be unmasked, and you can imagine the rest.</p></li>
 </ol>
 <p>Anyway, here’s the full code:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE RecursiveDo, ViewPatterns, DeriveAnyClass #-}</span></span>

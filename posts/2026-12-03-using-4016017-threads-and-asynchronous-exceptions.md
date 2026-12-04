@@ -4,7 +4,7 @@ title: "Using 4016017 threads and asynchronous exceptions to solve ADC1.1"
 
 tags: haskell, concurrency
 description: "A cursed solution to Advent of Code 1.1 which yields surprisingly
-              good insights about Haskell asynchronous exceptions and (interruptible) masking"
+              good insights about Haskell asynchronous exceptions and (uninterruptible) masking"
 
 toc: false
 
@@ -13,7 +13,7 @@ toc: false
 Once in a while I feel like doing something silly.
 
 So... here's a solution to the first and easiest Advent of Code challenge using
-$O(n^2)$ threads and asynchronous exceptions, interruptible masking, and even
+$O(n^2)$ threads and asynchronous exceptions, uninterruptible masking, and even
 IO-fixpoints.
 
 Beware! The Haskell in this post is not for the faint of heart.
@@ -140,11 +140,12 @@ do-not-use-this-in-production-ever idiom beautifully:
    See [The Haskell Unfolder Episode 15: interruptible operations](https://www.youtube.com/live/VpYC-uixrEQ?si=lRp5lA8u-H8C2u7-)
    for an in-depth explanation.]. Anyone trying to throw
    us an exception will block waiting to throw, and we won't receive any
-   of them! Even a `^C` won't interrupt us for now. The `unmask` value allows
-   us to go back to full-exception-receiving mode.
+   of them! Even a `^C` won't interrupt us for now. The `unmask` function
+   brought into scope allows us to go back to full-exception-receiving mode.
 
-2. We `forkIOWithUnmask` one thread per number, which spawns a thread and gives
-   the worker an action to *unmask* exceptions as well.
+2. We `forkIOWithUnmask` one thread per number. This spawns a thread with a
+   worker that receives the number (`t`), the main thread id (`mid`), the
+   worker ids (`ts`) and an `unmask` action.
 
 3. Now, all workers have been spawned, and we will block waiting to catch $N$
    exceptions, one per worker. Every time we're ready to receive the next
@@ -192,7 +193,7 @@ Two noteworthy things:
   (`f`) and that worker's number (`m`). If we have the same number, we add `f`
   to our list of workers with the same numbers. We'll call them our friends.
 
-Each the worker will determine whether they are a leader (the thread
+Each worker will determine whether they are a leader (the thread
 responsible for communicating the number shared by a group of threads to main),
 or not a leader. Each worker determines this independently by comparing its
 thread id against its friends. The thread with the highest
@@ -212,13 +213,14 @@ The leader throws immediately one zero-d exception per friend in the group
 because main is expecting one exception per worker. Secondly, it sleeps an
 amount of time proportional to the amount of friends (aka the amount of
 occurrences of that number). This means a number with more occurrences will be
-delivered later to main. The last delivered number is the one with most
-occurrences!
+delivered later to main. Only afterwards, it throws its number to main. The
+last thrown number is the one with most occurrences!
 
 Finally, we have `catchN`, which just waits forever *unmasked* (`unmask wait`)
 $N$ times, until an exception is thrown $N$ times (if we hadn't *unmasked* the
-wait, no exception would ever arrive). On the last `catch`, we stop waiting
-(this is when `i > 0`).
+wait, no exception would ever arrive). Every time the exception arrives, it
+aborts the wait, and runs the catch handler. On the last `catch`, we stop
+waiting (this is when `i > 0`).
 ```hs
 catchN handler unmask = foldr c (unmask wait) . zipWith const [0..]
   where
@@ -236,21 +238,21 @@ two major deadlocks while implementing this:
 
 1. The first was forgetting that `throwTo` blocks until the exception can be
    delivered to the thread. Since every worker is uninterruptibly masked,
-   throwing to them blocks inside the uninterruptible mask.
+   throwing to them would block inside the uninterruptible mask.
 
    The solution is to `forkIO` a thread to do the `throwTo`. That forked thread
    will be blocked, but the worker will move on. When it is done, it will
-   unmask and all the threads waiting to deliver exceptions will start to
+   unmask, and all the threads waiting to deliver exceptions will start to
    succeed.
 
 2. My second mistake was forgetting that a forked thread inherits the masked
-   state of its parent. So, the `forkIO` under main's `uninterruptibleMask`
+   state of its parent. So, the `forkIO` being under main's `uninterruptibleMask`
    means every worker is already uninterruptibly masked.
 
    Not accounting for this, I had a second `uninterruptibleMask` in the worker,
-   and then its corresponding `unmask` was only unmasking the innermost mask,
-   but the worker would still be masked because of the inherited mask,
-   resulting in countless issues.
+   and then its corresponding `unmask` was only unmasking the innermost mask.
+   The worker would still be masked because of the inherited mask when I was
+   expecting it to be unmasked, and you can imagine the rest.
 
 Anyway, here's the full code:
 
