@@ -7,8 +7,273 @@
         <description><![CDATA[Romes' Blog RSS Feed]]></description>
         <atom:link href="http://alt-romes.github.io/rss.xml" rel="self"
                    type="application/rss+xml" />
-        <lastBuildDate>Wed, 01 Apr 2026 00:00:00 UT</lastBuildDate>
+        <lastBuildDate>Thu, 03 Dec 2026 00:00:00 UT</lastBuildDate>
         <item>
+    <title>Using 4016017 threads and asynchronous exceptions to solve ADC1.1</title>
+    <link>http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</link>
+    <description><![CDATA[<p>Once in a while I feel like doing something silly.</p>
+<p>So… here’s a solution to the first and easiest Advent of Code challenge using
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> threads and asynchronous exceptions, interruptible masking, and even
+IO-fixpoints.</p>
+<p>Beware! The Haskell in this post is not for the faint of heart.</p>
+<h1 data-number="1" id="the-obvious-solution"><span class="header-section-number">1</span> The obvious solution</h1>
+<p>To get the problem statement out of the way, here’s my one-liner solution:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Data.List</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>main <span class="ot">=</span> <span class="fu">print</span> <span class="op">.</span> <span class="fu">product</span> <span class="op">.</span> <span class="fu">map</span> (<span class="fu">read</span> <span class="op">.</span> <span class="fu">head</span>) <span class="op">.</span> <span class="fu">take</span> <span class="dv">3</span> <span class="op">.</span> <span class="fu">reverse</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>             <span class="op">.</span> sortOn <span class="fu">length</span> <span class="op">.</span> <span class="fu">group</span> <span class="op">.</span> <span class="fu">sort</span> <span class="op">.</span> <span class="fu">lines</span> <span class="op">=&lt;&lt;</span> <span class="fu">readFile</span> <span class="st">&quot;i&quot;</span></span></code></pre></div>
+<p>The input is given in a file called <code>i</code>, and it’s just a list of numbers like:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode txt"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>100</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>222</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>300</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>222</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>400</span></code></pre></div>
+<p>In this list, the number occurring more often is <code>222</code>, which occurs twice. The
+problem is simply to take the three numbers occurring more often and taking
+their product. The “official” input has 2004 lines.</p>
+<p>This solution should be easy to read, even for non-Haskellers. Just read it
+right to left, starting with <code>readFile</code> (because <code>f . g</code> stands for function
+composition, “f after g”).</p>
+<h1 data-number="2" id="lets-get-crazy"><span class="header-section-number">2</span> Let’s get crazy</h1>
+<p>Now, let’s try to do the same thing, but as cursed as possible. Can we
+write this program without <code>group</code>-ing and <code>sort</code>-ing entirely, nor using maps
+or other <code>Ord</code>-ered data structures at all? And it must be wicked.</p>
+<p>I had a few good laughs to finally end up with the following monstrosity. It
+will work roughly like this:</p>
+<ol type="1">
+<li>Spawn a thread off of main for every number in the input (for a total of 2004 workers).</li>
+</ol>
+<figure>
+<img src="/images/using-threads-and-asynchronous-exceptions/1-spawn.svg" alt="Fig 1. Spawn" />
+<figcaption aria-hidden="true">Fig 1. Spawn</figcaption>
+</figure>
+<ol start="2" type="1">
+<li><p>Throw an asynchronous exception from each thread to all the others
+announcing each thread’s thread-id and input number.</p>
+<p>Asynchronous exceptions<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
+are essentially a Haskell-only feature that allows a thread to throw
+exceptions to another thread. This allows us to define combinators like
+<code>timeout</code> at the library level as well as create our own composable
+concurrency abstractions like
+<a href="https://hackage.haskell.org/package/async"><code>async</code></a>. Or, you know, to
+implement a full-blown Erlang-style actor framework<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>.
+Your mileage may vary.</p></li>
+</ol>
+<figure>
+<img src="/images/using-threads-and-asynchronous-exceptions/2-throw.svg" alt="Fig 2. Throw" />
+<figcaption aria-hidden="true">Fig 2. Throw</figcaption>
+</figure>
+<ol start="3" type="1">
+<li>Catch all exceptions thrown to each thread and accumulate a list of the
+threads which have the same number as you.</li>
+</ol>
+<figure>
+<img src="/images/using-threads-and-asynchronous-exceptions/3-accumulate.svg" alt="Fig 3. Accumulate" />
+<figcaption aria-hidden="true">Fig 3. Accumulate</figcaption>
+</figure>
+<ol start="4" type="1">
+<li>For all threads with the same number, elect a leader, and the leader throws
+to the main thread its number after sleeping an amount proportional to the
+occurrences.</li>
+</ol>
+<figure>
+<img src="/images/using-threads-and-asynchronous-exceptions/4-elect.svg" alt="Fig 4. Elect" />
+<figcaption aria-hidden="true">Fig 4. Elect</figcaption>
+</figure>
+<ol start="5" type="1">
+<li>The main thread catches each number thrown to it and prepends to a list. The
+last three numbers to arrive will be at the head of the list and will be the
+three with most occurrences (the leader of the number with more occurrences
+will have slept for more time, and thus sent its number later: the infamous
+<em>sleep sort</em>)</li>
+</ol>
+<figure>
+<img src="/images/using-threads-and-asynchronous-exceptions/5-collect.svg" alt="Fig 5. Collect" />
+<figcaption aria-hidden="true">Fig 5. Collect</figcaption>
+</figure>
+<h1 data-number="3" id="the-devil-is-in-the-deadlocks"><span class="header-section-number">3</span> The devil is in the deadlocks</h1>
+<p>How do we implement this? It takes just about 30 Haskell lines! (And a lot of
+care to not deadlock the heck out of them).
+Let’s start with the exception type we’ll throw to other threads:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">N</span> <span class="ot">=</span> <span class="dt">N</span> <span class="dt">ThreadId</span> <span class="dt">Int</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">deriving</span> (<span class="dt">Show</span>, <span class="dt">Exception</span>)</span></code></pre></div>
+<p>An <code>N thread_id 333</code> is an exception capturing the id of the thread throwing
+that exception and the number assigned to that thread.</p>
+<p>The main thread reads the input as lines and creates an IO reference to
+accumulate the results as the workers throw them to us. Then, it spawns one
+thread per input number and sets up one catch frame per worker. At the end, it
+takes the 3 most-recent (thus most-occurring) numbers and multiplies them
+(<code>product</code>):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>main <span class="ot">=</span> <span class="kw">do</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  numbers <span class="ot">&lt;-</span> <span class="fu">lines</span> <span class="op">&lt;$&gt;</span> <span class="fu">readFile</span> <span class="st">&quot;i&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> newIORef []</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  mid <span class="ot">&lt;-</span> myThreadId</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  uninterruptibleMask <span class="op">$</span> \unmask <span class="ot">-&gt;</span> mdo</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    ts <span class="ot">&lt;-</span> <span class="fu">mapM</span> (\t <span class="ot">-&gt;</span> forkIOWithUnmask (worker mid ts t)) numbers</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    catchN (\(<span class="dt">N</span> _ m) <span class="ot">-&gt;</span> modifyIORef results (m<span class="op">:</span>)) unmask ts</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span> <span class="op">.</span> <span class="fu">product</span> <span class="op">.</span> <span class="fu">take</span> <span class="dv">3</span> <span class="op">=&lt;&lt;</span> readIORef results</span></code></pre></div>
+<p>The lines which are interesting to unpack capture the
+do-not-use-this-in-production-ever idiom beautifully:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>  uninterruptibleMask <span class="op">$</span> \unmask <span class="ot">-&gt;</span> mdo</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    ts <span class="ot">&lt;-</span> <span class="fu">mapM</span> (\t <span class="ot">-&gt;</span> forkIOWithUnmask (worker mid ts t)) numbers</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    catchN (\(<span class="dt">N</span> _ m) <span class="ot">-&gt;</span> modifyIORef results (m<span class="op">:</span>)) unmask ts</span></code></pre></div>
+<ol type="1">
+<li><p>The veil of <code>uninterruptibleMask</code> means we are unkillable<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. Anyone trying to throw
+us an exception will block waiting to throw, and we won’t receive any
+of them! Even a <code>^C</code> won’t interrupt us for now. The <code>unmask</code> value allows
+us to go back to full-exception-receiving mode.</p></li>
+<li><p>We <code>forkIOWithUnmask</code> one thread per number, which spawns a thread and gives
+the worker an action to <em>unmask</em> exceptions as well.</p></li>
+<li><p>Now, all workers have been spawned, and we will block waiting to catch <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+exceptions, one per worker. Every time we’re ready to receive the next
+exception, we’ll call <code>unmask</code> (inside <code>catchN</code>).</p>
+<p>The <code>(\(N _ m) -&gt; modifyIORef results (m:))</code> is the handler run when an <code>N tid m</code> exception is thrown to main. It simply accumulates the thrown number
+<code>m</code> in the results list stored in the IO reference.</p></li>
+<li><p>Did you notice the list of thread-ids constructed from spawning all the
+workers (<code>ts</code>) is fed as an input to each worker itself? Such is the dark
+magic of <a href="https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/recursive_do.html">RecursiveDo</a>.</p></li>
+</ol>
+<p>The worker will use a pattern similar to main. It receives the main thread id
+(<code>sink</code>), the thread id of all workers (<code>ws</code>), the number (<code>n</code>), and the action
+to unmask exceptions (<code>unmask</code>). It creates an IO reference to accumulate a
+list of the thread ids of all other workers that have the same number as
+itself. It’s split across the next three code blocks:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>worker sink ws (<span class="fu">read</span> <span class="ot">-&gt;</span> n) (<span class="ot">unmask ::</span> <span class="kw">forall</span> a<span class="op">.</span> <span class="dt">IO</span> a <span class="ot">-&gt;</span> <span class="dt">IO</span> a) <span class="ot">=</span> <span class="kw">do</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  me    <span class="ot">&lt;-</span> myThreadId</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group</span> <span class="ot">&lt;-</span> newIORef []</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">-- ...</span></span></code></pre></div>
+<p>The worker throws to all other workers its number, then catches the numbers all
+other workers send it. The forked worker inherits the <code>uninterruptibleMask</code>
+state of the parent thread, and <code>unmask</code> was received as an argument:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>  <span class="co">-- ...</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mapM</span> (\w <span class="ot">-&gt;</span> forkIO (throwTo w (<span class="dt">N</span> me n))) ws <span class="co">{- forkIO: don&#39;t deadlock -}</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  catchN (\(<span class="dt">N</span> f m) <span class="ot">-&gt;</span> when (m <span class="op">==</span> n) (modifyIORef <span class="fu">group</span> (f<span class="op">:</span>))) unmask ws</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">-- ...</span></span></code></pre></div>
+<p>Two noteworthy things:</p>
+<ul>
+<li><p>We must <code>forkIO</code> a thread to <code>throwTo</code>, because <code>throwTo</code> blocks waiting for
+the exception to be delivered, but no worker can receive an exception until
+it unmasks (which only happens after the worker throws its number to all
+other threads). I expand on this deadlock in the conclusion. That’s 2004
+new threads per each of the 2004 workers :).</p></li>
+<li><p>For each exception caught, we receive the thread id of the worker who sent it
+(<code>f</code>) and that worker’s number (<code>m</code>). If we have the same number, we add <code>f</code>
+to our list of workers with the same numbers. We’ll call them our friends.</p></li>
+</ul>
+<p>Each the worker will determine whether they are a leader (the thread
+responsible for communicating the number shared by a group of threads to main),
+or not a leader. Each worker determines this independently by comparing its
+thread id against its friends. The thread with the highest
+<code>ThreadId</code> is the leader of that group:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>  <span class="co">-- ...</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  friends <span class="ot">&lt;-</span> <span class="fu">filter</span> (<span class="op">/=</span> me) <span class="op">&lt;$&gt;</span> readIORef <span class="fu">group</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> leader <span class="ot">=</span> <span class="fu">all</span> (\f <span class="ot">-&gt;</span> fromThreadId f <span class="op">&lt;</span> fromThreadId me) friends</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  when leader <span class="op">$</span> <span class="kw">do</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mapM</span> (\_ <span class="ot">-&gt;</span> throwTo sink (<span class="dt">N</span> me <span class="dv">0</span>)) friends</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    threadDelay ((<span class="fu">length</span> friends <span class="op">+</span> <span class="dv">1</span>)<span class="op">*</span><span class="dv">1</span>_000_000)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    throwTo sink (<span class="dt">N</span> me n)</span></code></pre></div>
+<p>The leader throws immediately one zero-d exception per friend in the group
+because main is expecting one exception per worker. Secondly, it sleeps an
+amount of time proportional to the amount of friends (aka the amount of
+occurrences of that number). This means a number with more occurrences will be
+delivered later to main. The last delivered number is the one with most
+occurrences!</p>
+<p>Finally, we have <code>catchN</code>, which just waits forever <em>unmasked</em> (<code>unmask wait</code>)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> times, until an exception is thrown <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> times (if we hadn’t <em>unmasked</em> the
+wait, no exception would ever arrive). On the last <code>catch</code>, we stop waiting
+(this is when <code>i &gt; 0</code>).</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode hs"><code class="sourceCode haskell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>catchN handler unmask <span class="ot">=</span> <span class="fu">foldr</span> c (unmask wait) <span class="op">.</span> <span class="fu">zipWith</span> <span class="fu">const</span> [<span class="dv">0</span><span class="op">..</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    wait <span class="ot">=</span> forever (threadDelay <span class="fu">maxBound</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    c i a <span class="ot">=</span> a <span class="ot">`catch`</span> \e <span class="ot">-&gt;</span> <span class="kw">do</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                 handler e</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                 when (i <span class="op">&gt;</span> <span class="dv">0</span>) (unmask wait)</span></code></pre></div>
+<h1 data-number="4" id="conclusion"><span class="header-section-number">4</span> Conclusion</h1>
+<p>It was a fun challenge to solve the puzzle in this contrived way. Writing the
+solution was quite hard, since asynchronous exceptions are subtle. I ran into
+two major deadlocks while implementing this:</p>
+<ol type="1">
+<li><p>The first was forgetting that <code>throwTo</code> blocks until the exception can be
+delivered to the thread. Since every worker is uninterruptibly masked,
+throwing to them blocks inside the uninterruptible mask.</p>
+<p>The solution is to <code>forkIO</code> a thread to do the <code>throwTo</code>. That forked thread
+will be blocked, but the worker will move on. When it is done, it will
+unmask and all the threads waiting to deliver exceptions will start to
+succeed.</p></li>
+<li><p>My second mistake was forgetting that a forked thread inherits the masked
+state of its parent. So, the <code>forkIO</code> under main’s <code>uninterruptibleMask</code>
+means every worker is already uninterruptibly masked.</p>
+<p>Not accounting for this, I had a second <code>uninterruptibleMask</code> in the worker,
+and then its corresponding <code>unmask</code> was only unmasking the innermost mask,
+but the worker would still be masked because of the inherited mask,
+resulting in countless issues.</p></li>
+</ol>
+<p>Anyway, here’s the full code:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE RecursiveDo, ViewPatterns, DeriveAnyClass #-}</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Data.IORef</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Control.Monad</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Control.Concurrent</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Control.Exception</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">GHC.Conc.Sync</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> <span class="dt">N</span> <span class="ot">=</span> <span class="dt">N</span> <span class="dt">ThreadId</span> <span class="dt">Int</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">deriving</span> (<span class="dt">Show</span>, <span class="dt">Exception</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>catchN handler unmask <span class="ot">=</span> <span class="fu">foldr</span> c (unmask wait) <span class="op">.</span> <span class="fu">zipWith</span> <span class="fu">const</span> [<span class="dv">0</span><span class="op">..</span>]</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">where</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    wait <span class="ot">=</span> forever (threadDelay <span class="fu">maxBound</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    c i a <span class="ot">=</span> a <span class="ot">`catch`</span> \e <span class="ot">-&gt;</span> <span class="kw">do</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                 handler e</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>                 when (i <span class="op">&gt;</span> <span class="dv">0</span>) (unmask wait)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co">-- uninterruptible masking state is inherited from main</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>worker sink ws (<span class="fu">read</span> <span class="ot">-&gt;</span> n) (<span class="ot">unmask ::</span> <span class="kw">forall</span> a<span class="op">.</span> <span class="dt">IO</span> a <span class="ot">-&gt;</span> <span class="dt">IO</span> a) <span class="ot">=</span> <span class="kw">do</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  me    <span class="ot">&lt;-</span> myThreadId</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group</span> <span class="ot">&lt;-</span> newIORef []</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mapM</span> (\w <span class="ot">-&gt;</span> forkIO (throwTo w (<span class="dt">N</span> me n))) ws <span class="co">{- forkIO: don&#39;t deadlock -}</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  catchN (\(<span class="dt">N</span> f m) <span class="ot">-&gt;</span> when (m <span class="op">==</span> n) (modifyIORef <span class="fu">group</span> (f<span class="op">:</span>))) unmask ws</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  friends <span class="ot">&lt;-</span> <span class="fu">filter</span> (<span class="op">/=</span> me) <span class="op">&lt;$&gt;</span> readIORef <span class="fu">group</span></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> leader <span class="ot">=</span> <span class="fu">all</span> (\f <span class="ot">-&gt;</span> fromThreadId f <span class="op">&lt;</span> fromThreadId me) friends</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  when leader <span class="op">$</span> <span class="kw">do</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mapM</span> (\_ <span class="ot">-&gt;</span> throwTo sink (<span class="dt">N</span> me <span class="dv">0</span>)) friends</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>    threadDelay ((<span class="fu">length</span> friends <span class="op">+</span> <span class="dv">1</span>)<span class="op">*</span><span class="dv">1</span>_000_000)</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    throwTo sink (<span class="dt">N</span> me n)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>main <span class="ot">=</span> <span class="kw">do</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>  numbers <span class="ot">&lt;-</span> <span class="fu">lines</span> <span class="op">&lt;$&gt;</span> <span class="fu">readFile</span> <span class="st">&quot;i&quot;</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> newIORef []</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>  mid <span class="ot">&lt;-</span> myThreadId</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>  uninterruptibleMask <span class="op">$</span> \unmask <span class="ot">-&gt;</span> mdo</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    ts <span class="ot">&lt;-</span> <span class="fu">mapM</span> (\t <span class="ot">-&gt;</span> forkIOWithUnmask (worker mid ts t)) numbers</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>    catchN (\(<span class="dt">N</span> _ m) <span class="ot">-&gt;</span> modifyIORef results (m<span class="op">:</span>)) unmask ts</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span> <span class="op">.</span> <span class="fu">product</span> <span class="op">.</span> <span class="fu">take</span> <span class="dv">3</span> <span class="op">=&lt;&lt;</span> readIORef results</span></code></pre></div>
+<p><em>Note: this, and all the code, was written fully by me, human.</em></p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><a href="https://dl.acm.org/doi/epdf/10.1145/381694.378858">“Asynchronous Exceptions in Haskell” by The Simons et. all</a><a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><a href="https://dl.acm.org/doi/epdf/10.1145/3609026.3609728">“An Exceptional Actor System (Functional Pearl)” by Patrick and Lindsey</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Please, please,
+do not use uninterruptibleMask gratuitously. You almost, almost, always want
+interruptible operations to be interruptible, even when masked.
+See <a href="https://www.youtube.com/live/VpYC-uixrEQ?si=lRp5lA8u-H8C2u7-">The Haskell Unfolder Episode 15: interruptible operations</a>
+for an in-depth explanation.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>]]></description>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 UT</pubDate>
+    <guid>http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</guid>
+    <dc:creator>Rodrigo Mesquita</dc:creator>
+</item>
+<item>
     <title>Running out of Disk Space in Production</title>
     <link>http://alt-romes.github.io/posts/2026-04-01-running-out-of-disk-space-on-launch.html</link>
     <description><![CDATA[<p>Last night I put up a simple server which allowed customers to download the

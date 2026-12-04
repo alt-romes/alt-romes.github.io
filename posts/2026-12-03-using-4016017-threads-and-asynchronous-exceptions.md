@@ -2,7 +2,7 @@
 
 title: "Using 4016017 threads and asynchronous exceptions to solve ADC1.1"
 
-tags: haskell concurrency
+tags: haskell, concurrency
 description: "A cursed solution to Advent of Code 1.1 which yields surprisingly
               good insights about Haskell asynchronous exceptions and (interruptible) masking"
 
