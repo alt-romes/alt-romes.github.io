@@ -158,8 +158,75 @@ do-not-use-this-in-production-ever idiom beautifully:
    workers (`ts`) is fed as an input to each worker itself? Such is the dark
    magic of [RecursiveDo](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/recursive_do.html).
 
-The worker will use a pattern similar to main. There's just one thing we must
-take into consideration
+The worker will use a pattern similar to main. It receives the main thread id
+(`sink`), the thread id of all workers (`ws`), the number (`n`), and the action
+to unmask exceptions (`unmask`). It creates an IO reference to accumulate a
+list of the thread ids of all other workers that have the same number as
+itself. It's split across the next three code blocks:
+```hs
+worker sink ws (read -> n) (unmask :: forall a. IO a -> IO a) = do
+  me    <- myThreadId
+  group <- newIORef []
+  -- ...
+```
+
+The worker throws to all other workers its number, then catches the numbers all
+other workers send it. The forked worker inherits the `uninterruptibleMask`
+state of the parent thread, and `unmask` was received as an argument:
+```hs
+  -- ...
+  mapM (\w -> forkIO (throwTo w (N me n))) ws {- forkIO: don't deadlock -}
+  catchN (\(N f m) -> when (m == n) (modifyIORef group (f:))) unmask ws
+  -- ...
+```
+
+Two noteworthy things:
+
+- We must `forkIO` a thread to `throwTo`, because `throwTo` blocks waiting for
+  the exception to be delivered, but no worker can receive an exception until
+  it unmasks (which only happens after the worker throws its number to all
+  other threads). I expand on this deadlock in the conclusion. That's 2004
+  new threads per each of the 2004 workers :).
+
+- For each exception caught, we receive the thread id of the worker who sent it
+  (`f`) and that worker's number (`m`). If we have the same number, we add `f`
+  to our list of workers with the same numbers. We'll call them our friends.
+
+Each the worker will determine whether they are a leader (the thread
+responsible for communicating the number shared by a group of threads to main),
+or not a leader. Each worker determines this independently by comparing its
+thread id against its friends. The thread with the highest
+`ThreadId` is the leader of that group:
+```hs
+  -- ...
+  friends <- filter (/= me) <$> readIORef group
+
+  let leader = all (\f -> fromThreadId f < fromThreadId me) friends
+  when leader $ do
+    mapM (\_ -> throwTo sink (N me 0)) friends
+    threadDelay ((length friends + 1)*1_000_000)
+    throwTo sink (N me n)
+```
+
+The leader throws immediately one zero-d exception per friend in the group
+because main is expecting one exception per worker. Secondly, it sleeps an
+amount of time proportional to the amount of friends (aka the amount of
+occurrences of that number). This means a number with more occurrences will be
+delivered later to main. The last delivered number is the one with most
+occurrences!
+
+Finally, we have `catchN`, which just waits forever *unmasked* (`unmask wait`)
+$N$ times, until an exception is thrown $N$ times (if we hadn't *unmasked* the
+wait, no exception would ever arrive). On the last `catch`, we stop waiting
+(this is when `i > 0`).
+```hs
+catchN handler unmask = foldr c (unmask wait) . zipWith const [0..]
+  where
+    wait = forever (threadDelay maxBound)
+    c i a = a `catch` \e -> do
+                 handler e
+                 when (i > 0) (unmask wait)
+```
 
 # Conclusion
 
