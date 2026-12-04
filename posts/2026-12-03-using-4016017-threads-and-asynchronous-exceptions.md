@@ -1,6 +1,6 @@
 ---
 
-title: "Using 4016017 threads and asynchronous exceptions to solve ADC1.1"
+title: "Using 4016017 threads and asynchronous exceptions to solve AoC1.1"
 
 tags: haskell, concurrency
 description: "A cursed solution to Advent of Code 1.1 which yielded surprisingly
