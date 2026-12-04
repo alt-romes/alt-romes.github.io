@@ -135,12 +135,12 @@ do-not-use-this-in-production-ever idiom beautifully:
 ```
 
 1. The veil of `uninterruptibleMask` means we are unkillable^[Please, please,
-   do not use uninterruptibleMask gratuitously. You almost, almost always want
+   do not use uninterruptibleMask gratuitously. You almost, almost, always want
    interruptible operations to be interruptible, even when masked.
    See [The Haskell Unfolder Episode 15: interruptible operations](https://www.youtube.com/live/VpYC-uixrEQ?si=lRp5lA8u-H8C2u7-)
    for an in-depth explanation.]. Anyone trying to throw
    us an exception will block waiting to throw, and we won't receive any
-   of them! Even a ^C won't interrupt us for now. The `unmask` value allows
+   of them! Even a `^C` won't interrupt us for now. The `unmask` value allows
    us to go back to full-exception-receiving mode.
 
 2. We `forkIOWithUnmask` one thread per number, which spawns a thread and gives
@@ -158,9 +158,34 @@ do-not-use-this-in-production-ever idiom beautifully:
    workers (`ts`) is fed as an input to each worker itself? Such is the dark
    magic of [RecursiveDo](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/recursive_do.html).
 
+The worker will use a pattern similar to main. There's just one thing we must
+take into consideration
+
 # Conclusion
 
-Here's the full code:
+It was a fun challenge to solve the puzzle in this contrived way. Writing the
+solution was quite hard, since asynchronous exceptions are subtle. I ran into
+two major deadlocks while implementing this:
+
+1. The first was forgetting that `throwTo` blocks until the exception can be
+   delivered to the thread. Since every worker is uninterruptibly masked,
+   throwing to them blocks inside the uninterruptible mask.
+
+   The solution is to `forkIO` a thread to do the `throwTo`. That forked thread
+   will be blocked, but the worker will move on. When it is done, it will
+   unmask and all the threads waiting to deliver exceptions will start to
+   succeed.
+
+2. My second mistake was forgetting that a forked thread inherits the masked
+   state of its parent. So, the `forkIO` under main's `uninterruptibleMask`
+   means every worker is already uninterruptibly masked.
+
+   Not accounting for this, I had a second `uninterruptibleMask` in the worker,
+   and then its corresponding `unmask` was only unmasking the innermost mask,
+   but the worker would still be masked because of the inherited mask,
+   resulting in countless issues.
+
+Anyway, here's the full code:
 
 ```haskell
 {-# LANGUAGE RecursiveDo, ViewPatterns, DeriveAnyClass #-}
