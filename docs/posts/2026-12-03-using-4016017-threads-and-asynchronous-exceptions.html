@@ -267,6 +267,8 @@ and then its corresponding <code>unmask</code> was only unmasking the innermost 
 The worker would still be masked because of the inherited mask when I was
 expecting it to be unmasked, and you can imagine the rest.</p></li>
 </ol>
+<p>For further reading on async exceptions in Haskell, see <a href="https://well-typed.com/blog/2026/11/exception-best-practices/">the excellent
+series on exceptions by Well-Typed</a>.</p>
 <p>Anyway, here’s the full code:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ot">{-# LANGUAGE RecursiveDo, ViewPatterns, DeriveAnyClass #-}</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="dt">Data.IORef</span></span>

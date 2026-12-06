@@ -254,6 +254,9 @@ two major deadlocks while implementing this:
    The worker would still be masked because of the inherited mask when I was
    expecting it to be unmasked, and you can imagine the rest.
 
+For further reading on async exceptions in Haskell, see [the excellent
+series on exceptions by Well-Typed](https://well-typed.com/blog/2026/11/exception-best-practices/).
+
 Anyway, here's the full code:
 
 ```haskell
