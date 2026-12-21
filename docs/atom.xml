@@ -2,9 +2,9 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <title>Romes' Blog RSS Feed</title>
     <subtitle><![CDATA[Romes' Blog RSS Feed]]></subtitle>
-    <link href="http://alt-romes.github.io/atom.xml" rel="self" />
-    <link href="http://alt-romes.github.io" />
-    <id>http://alt-romes.github.io/atom.xml</id>
+    <link href="https://blog.romes.pt/atom.xml" rel="self" />
+    <link href="https://blog.romes.pt" />
+    <id>https://blog.romes.pt/atom.xml</id>
     <author>
         <name>Rodrigo Mesquita</name>
         
@@ -14,8 +14,8 @@
     <updated>2026-12-03T00:00:00Z</updated>
     <entry>
     <title>Using 4016017 threads and asynchronous exceptions to solve AoC1.1</title>
-    <link href="http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html" />
-    <id>http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</id>
+    <link href="https://blog.romes.pt/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html" />
+    <id>https://blog.romes.pt/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</id>
     <published>2026-12-03T00:00:00Z</published>
     <updated>2026-12-03T00:00:00Z</updated>
     <summary type="html"><![CDATA[<p>Once in a while I feel like doing something silly.</p>
@@ -283,8 +283,8 @@ for an in-depth explanation.<a href="#fnref3" class="footnote-back" role="doc-ba
 </entry>
 <entry>
     <title>Running out of Disk Space in Production</title>
-    <link href="http://alt-romes.github.io/posts/2026-04-01-running-out-of-disk-space-on-launch.html" />
-    <id>http://alt-romes.github.io/posts/2026-04-01-running-out-of-disk-space-on-launch.html</id>
+    <link href="https://blog.romes.pt/posts/2026-04-01-running-out-of-disk-space-on-launch.html" />
+    <id>https://blog.romes.pt/posts/2026-04-01-running-out-of-disk-space-on-launch.html</id>
     <published>2026-04-01T00:00:00Z</published>
     <updated>2026-04-01T00:00:00Z</updated>
     <summary type="html"><![CDATA[<p>Last night I put up a simple server which allowed customers to download the
@@ -450,8 +450,8 @@ Oh dear. Let’s fix that:</p>
 </entry>
 <entry>
     <title>How I turned my Anki side project into a Kickstarter: A Walkthrough</title>
-    <link href="http://alt-romes.github.io/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html" />
-    <id>http://alt-romes.github.io/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</id>
+    <link href="https://blog.romes.pt/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html" />
+    <id>https://blog.romes.pt/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</id>
     <published>2026-01-30T00:00:00Z</published>
     <updated>2026-01-30T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -1018,8 +1018,8 @@ gets a 99% bounce-rate giant wave of visitors with zero conversions<a href="#fnr
 </entry>
 <entry>
     <title>Haskell Debugger for GHC 9.14</title>
-    <link href="http://alt-romes.github.io/posts/2026-01-07-haskell-debugger-for-ghc914.html" />
-    <id>http://alt-romes.github.io/posts/2026-01-07-haskell-debugger-for-ghc914.html</id>
+    <link href="https://blog.romes.pt/posts/2026-01-07-haskell-debugger-for-ghc914.html" />
+    <id>https://blog.romes.pt/posts/2026-01-07-haskell-debugger-for-ghc914.html</id>
     <published>2026-01-07T00:00:00Z</published>
     <updated>2026-01-07T00:00:00Z</updated>
     <summary type="html"><![CDATA[<p>This post was first published inline to the <a href="https://discourse.haskell.org/">Haskell
@@ -1079,8 +1079,8 @@ the <a href="https://discourse.haskell.org/t/rfc-introduce-a-serialisable-byteco
 </entry>
 <entry>
     <title>Lazy Linearity for a Core Functional Language (POPL 2026)</title>
-    <link href="http://alt-romes.github.io/posts/2025-11-26-lazy-linearity-popl26.html" />
-    <id>http://alt-romes.github.io/posts/2025-11-26-lazy-linearity-popl26.html</id>
+    <link href="https://blog.romes.pt/posts/2025-11-26-lazy-linearity-popl26.html" />
+    <id>https://blog.romes.pt/posts/2025-11-26-lazy-linearity-popl26.html</id>
     <published>2025-11-26T00:00:00Z</published>
     <updated>2025-11-26T00:00:00Z</updated>
     <summary type="html"><![CDATA[<p>I’m very proud to announce that <a href="https://doi.org/10.1145/3776711">Lazy Linearity for a Core Functional
@@ -1141,8 +1141,8 @@ which optimisations are applied<a href="#fnref1" class="footnote-back" role="doc
 </entry>
 <entry>
     <title>Automatically Packaging a Haskell Library as a Swift Binary XCFramework</title>
-    <link href="http://alt-romes.github.io/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html" />
-    <id>http://alt-romes.github.io/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</id>
+    <link href="https://blog.romes.pt/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html" />
+    <id>https://blog.romes.pt/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</id>
     <published>2025-07-05T00:00:00Z</published>
     <updated>2025-07-05T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -1357,8 +1357,8 @@ a more automated approach using TH and GHC plugins.</p>
 </entry>
 <entry>
     <title>Implementing Unsure Calculator in 100 lines of Haskell</title>
-    <link href="http://alt-romes.github.io/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html" />
-    <id>http://alt-romes.github.io/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</id>
+    <link href="https://blog.romes.pt/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html" />
+    <id>https://blog.romes.pt/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</id>
     <published>2025-04-25T00:00:00Z</published>
     <updated>2025-04-25T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -1665,8 +1665,8 @@ conditional probabilities and because we only ever use normal distributions.<a h
 </entry>
 <entry>
     <title>Planning Weekly Workouts in 100 lines of Haskell</title>
-    <link href="http://alt-romes.github.io/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html" />
-    <id>http://alt-romes.github.io/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</id>
+    <link href="https://blog.romes.pt/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html" />
+    <id>https://blog.romes.pt/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</id>
     <published>2024-08-14T00:00:00Z</published>
     <updated>2024-08-14T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -1858,8 +1858,8 @@ schedule.</p>
 </entry>
 <entry>
     <title>Calling Haskell from Swift</title>
-    <link href="http://alt-romes.github.io/posts/2024-04-02-calling-haskell-from-swift.html" />
-    <id>http://alt-romes.github.io/posts/2024-04-02-calling-haskell-from-swift.html</id>
+    <link href="https://blog.romes.pt/posts/2024-04-02-calling-haskell-from-swift.html" />
+    <id>https://blog.romes.pt/posts/2024-04-02-calling-haskell-from-swift.html</id>
     <published>2024-04-02T00:00:00Z</published>
     <updated>2024-04-02T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -2288,8 +2288,8 @@ macOS/iOS/etc applications, visit <a href="https://github.com/sponsors/alt-romes
 </entry>
 <entry>
     <title>Computed Properties for Haskell Records</title>
-    <link href="http://alt-romes.github.io/posts/2023-11-30-computed-properties-for-haskell-records.html" />
-    <id>http://alt-romes.github.io/posts/2023-11-30-computed-properties-for-haskell-records.html</id>
+    <link href="https://blog.romes.pt/posts/2023-11-30-computed-properties-for-haskell-records.html" />
+    <id>https://blog.romes.pt/posts/2023-11-30-computed-properties-for-haskell-records.html</id>
     <published>2023-11-30T00:00:00Z</published>
     <updated>2023-11-30T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -2456,8 +2456,8 @@ is anyone out there doing this?</p>
 </entry>
 <entry>
     <title>Creating a macOS app with Haskell and Swift</title>
-    <link href="http://alt-romes.github.io/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html" />
-    <id>http://alt-romes.github.io/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</id>
+    <link href="https://blog.romes.pt/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html" />
+    <id>https://blog.romes.pt/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</id>
     <published>2023-11-10T00:00:00Z</published>
     <updated>2023-11-10T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -3005,8 +3005,8 @@ page</a>.</p>
 </entry>
 <entry>
     <title>Introducing ghc-toolchain to GHC</title>
-    <link href="http://alt-romes.github.io/posts/2023-10-02-ghc-toolchain.html" />
-    <id>http://alt-romes.github.io/posts/2023-10-02-ghc-toolchain.html</id>
+    <link href="https://blog.romes.pt/posts/2023-10-02-ghc-toolchain.html" />
+    <id>https://blog.romes.pt/posts/2023-10-02-ghc-toolchain.html</id>
     <published>2023-10-02T00:00:00Z</published>
     <updated>2023-10-02T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -3201,8 +3201,8 @@ implementation of other features, please
 </entry>
 <entry>
     <title>Writing prettier Haskell with Unicode Syntax and Vim</title>
-    <link href="http://alt-romes.github.io/posts/2023-06-21-haskell-unicode-syntax-vim.html" />
-    <id>http://alt-romes.github.io/posts/2023-06-21-haskell-unicode-syntax-vim.html</id>
+    <link href="https://blog.romes.pt/posts/2023-06-21-haskell-unicode-syntax-vim.html" />
+    <id>https://blog.romes.pt/posts/2023-06-21-haskell-unicode-syntax-vim.html</id>
     <published>2023-06-21T00:00:00Z</published>
     <updated>2023-06-21T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -3296,8 +3296,8 @@ Haskell programs. I’d argue it’s as fast to write</p>
 </entry>
 <entry>
     <title>Monthly Update on a Haskell Game Engine</title>
-    <link href="http://alt-romes.github.io/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html" />
-    <id>http://alt-romes.github.io/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</id>
+    <link href="https://blog.romes.pt/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html" />
+    <id>https://blog.romes.pt/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</id>
     <published>2023-01-01T00:00:00Z</published>
     <updated>2023-01-01T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -3501,8 +3501,8 @@ at the time of writing, is a gradient editor for the in game GUI (Fig. 1).</p>
 </entry>
 <entry>
     <title>Equality Saturation in Haskell, a tutorial</title>
-    <link href="http://alt-romes.github.io/posts/2022-08-23-a-first-hegg-tutorial.html" />
-    <id>http://alt-romes.github.io/posts/2022-08-23-a-first-hegg-tutorial.html</id>
+    <link href="https://blog.romes.pt/posts/2022-08-23-a-first-hegg-tutorial.html" />
+    <id>https://blog.romes.pt/posts/2022-08-23-a-first-hegg-tutorial.html</id>
     <published>2022-08-23T00:00:00Z</published>
     <updated>2022-08-23T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -3730,8 +3730,8 @@ pattern match checker (https://gitlab.haskell.org/ghc/ghc/-/issues/19272).</p>
 </entry>
 <entry>
     <title>Graphical Applications in Haskell with FRP and Reflex</title>
-    <link href="http://alt-romes.github.io/posts/lectures/2022-07-10-frp.html" />
-    <id>http://alt-romes.github.io/posts/lectures/2022-07-10-frp.html</id>
+    <link href="https://blog.romes.pt/posts/lectures/2022-07-10-frp.html" />
+    <id>https://blog.romes.pt/posts/lectures/2022-07-10-frp.html</id>
     <published>2022-07-10T00:00:00Z</published>
     <updated>2022-07-10T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -4171,8 +4171,8 @@ do these logic-defying things.</p>
 </entry>
 <entry>
     <title>Graphical Applications in Haskell with MVC and Gloss</title>
-    <link href="http://alt-romes.github.io/posts/lectures/2022-06-27-mvc-gloss.html" />
-    <id>http://alt-romes.github.io/posts/lectures/2022-06-27-mvc-gloss.html</id>
+    <link href="https://blog.romes.pt/posts/lectures/2022-06-27-mvc-gloss.html" />
+    <id>https://blog.romes.pt/posts/lectures/2022-06-27-mvc-gloss.html</id>
     <published>2022-06-27T00:00:00Z</published>
     <updated>2022-06-27T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -4543,8 +4543,8 @@ types get us a clearer distinction between the three.</p>
 </entry>
 <entry>
     <title>Haskell 102 Lecture Notes</title>
-    <link href="http://alt-romes.github.io/posts/lectures/2022-05-08-lecture-2.html" />
-    <id>http://alt-romes.github.io/posts/lectures/2022-05-08-lecture-2.html</id>
+    <link href="https://blog.romes.pt/posts/lectures/2022-05-08-lecture-2.html" />
+    <id>https://blog.romes.pt/posts/lectures/2022-05-08-lecture-2.html</id>
     <published>2022-05-08T00:00:00Z</published>
     <updated>2022-05-08T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>
@@ -4851,8 +4851,8 @@ but in reality has kind <code>*</code>.</p>
 </entry>
 <entry>
     <title>Haskell 101 Lecture Notes</title>
-    <link href="http://alt-romes.github.io/posts/lectures/2022-05-04-lecture.html" />
-    <id>http://alt-romes.github.io/posts/lectures/2022-05-04-lecture.html</id>
+    <link href="https://blog.romes.pt/posts/lectures/2022-05-04-lecture.html" />
+    <id>https://blog.romes.pt/posts/lectures/2022-05-04-lecture.html</id>
     <published>2022-05-04T00:00:00Z</published>
     <updated>2022-05-04T00:00:00Z</updated>
     <summary type="html"><![CDATA[<div class="toc"><div class="header">Contents</div>

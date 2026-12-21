@@ -3,14 +3,14 @@
     xmlns:dc="http://purl.org/dc/elements/1.1/">
     <channel>
         <title>Romes' Blog RSS Feed</title>
-        <link>http://alt-romes.github.io</link>
+        <link>https://blog.romes.pt</link>
         <description><![CDATA[Romes' Blog RSS Feed]]></description>
-        <atom:link href="http://alt-romes.github.io/rss.xml" rel="self"
+        <atom:link href="https://blog.romes.pt/rss.xml" rel="self"
                    type="application/rss+xml" />
         <lastBuildDate>Thu, 03 Dec 2026 00:00:00 UT</lastBuildDate>
         <item>
     <title>Using 4016017 threads and asynchronous exceptions to solve AoC1.1</title>
-    <link>http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</link>
+    <link>https://blog.romes.pt/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</link>
     <description><![CDATA[<p>Once in a while I feel like doing something silly.</p>
 <p>So… here’s a solution to the first and easiest Advent of Code challenge using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(n^2)</annotation></semantics></math> threads and asynchronous exceptions, uninterruptible masking, and even
@@ -274,12 +274,12 @@ for an in-depth explanation.<a href="#fnref3" class="footnote-back" role="doc-ba
 </ol>
 </section>]]></description>
     <pubDate>Thu, 03 Dec 2026 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</guid>
+    <guid>https://blog.romes.pt/posts/2026-12-03-using-4016017-threads-and-asynchronous-exceptions.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Running out of Disk Space in Production</title>
-    <link>http://alt-romes.github.io/posts/2026-04-01-running-out-of-disk-space-on-launch.html</link>
+    <link>https://blog.romes.pt/posts/2026-04-01-running-out-of-disk-space-on-launch.html</link>
     <description><![CDATA[<p>Last night I put up a simple server which allowed customers to download the
 digital Kanjideck files. This server is hosted on a small Hetzner machine
 running NixOS, at 4GB of RAM and 40GB of disk space. One of these downloadable
@@ -441,12 +441,12 @@ Oh dear. Let’s fix that:</p>
 <!-- and replied to everyone who said they were having difficulties with the -->
 <!-- download directly and promptly that all the issues were resolved. -->]]></description>
     <pubDate>Wed, 01 Apr 2026 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2026-04-01-running-out-of-disk-space-on-launch.html</guid>
+    <guid>https://blog.romes.pt/posts/2026-04-01-running-out-of-disk-space-on-launch.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>How I turned my Anki side project into a Kickstarter: A Walkthrough</title>
-    <link>http://alt-romes.github.io/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</link>
+    <link>https://blog.romes.pt/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#the-initial-idea-august-2024" id="toc-the-initial-idea-august-2024"><span class="toc-section-number">1</span> The initial idea (August 2024)</a>
@@ -1009,12 +1009,12 @@ gets a 99% bounce-rate giant wave of visitors with zero conversions<a href="#fnr
 </section>
 ]]></description>
     <pubDate>Fri, 30 Jan 2026 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</guid>
+    <guid>https://blog.romes.pt/posts/2026-01-30-from-side-project-to-kickstarter-a-walkthrough.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Haskell Debugger for GHC 9.14</title>
-    <link>http://alt-romes.github.io/posts/2026-01-07-haskell-debugger-for-ghc914.html</link>
+    <link>https://blog.romes.pt/posts/2026-01-07-haskell-debugger-for-ghc914.html</link>
     <description><![CDATA[<p>This post was first published inline to the <a href="https://discourse.haskell.org/">Haskell
 Discourse</a>, where there was some <a href="https://discourse.haskell.org/t/the-haskell-debugger-for-ghc-9-14/13499">discussion
 about the debugger</a>:</p>
@@ -1070,12 +1070,12 @@ the <a href="https://discourse.haskell.org/t/rfc-introduce-a-serialisable-byteco
 </ol>
 </section>]]></description>
     <pubDate>Wed, 07 Jan 2026 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2026-01-07-haskell-debugger-for-ghc914.html</guid>
+    <guid>https://blog.romes.pt/posts/2026-01-07-haskell-debugger-for-ghc914.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Lazy Linearity for a Core Functional Language (POPL 2026)</title>
-    <link>http://alt-romes.github.io/posts/2025-11-26-lazy-linearity-popl26.html</link>
+    <link>https://blog.romes.pt/posts/2025-11-26-lazy-linearity-popl26.html</link>
     <description><![CDATA[<p>I’m very proud to announce that <a href="https://doi.org/10.1145/3776711">Lazy Linearity for a Core Functional
 Language</a>, a paper by myself and <a href="https://web.tecnico.ulisboa.pt/bernardo.toninho/">Bernardo
 Toninho</a>, will be published
@@ -1132,12 +1132,12 @@ which optimisations are applied<a href="#fnref1" class="footnote-back" role="doc
 </ol>
 </section>]]></description>
     <pubDate>Wed, 26 Nov 2025 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2025-11-26-lazy-linearity-popl26.html</guid>
+    <guid>https://blog.romes.pt/posts/2025-11-26-lazy-linearity-popl26.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Automatically Packaging a Haskell Library as a Swift Binary XCFramework</title>
-    <link>http://alt-romes.github.io/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</link>
+    <link>https://blog.romes.pt/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#announcing-xcframework" id="toc-announcing-xcframework"><span class="toc-section-number">1</span> Announcing: xcframework</a>
@@ -1348,12 +1348,12 @@ a more automated approach using TH and GHC plugins.</p>
 <p>Finally, I’m looking forward to <a href="https://github.com/alt-romes/haskell-swift">bug reports</a> if you try it out.</p>
 ]]></description>
     <pubDate>Sat, 05 Jul 2025 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</guid>
+    <guid>https://blog.romes.pt/posts/2025-07-05-packaging-a-haskell-library-as-a-swift-binary-xcframework.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Implementing Unsure Calculator in 100 lines of Haskell</title>
-    <link>http://alt-romes.github.io/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</link>
+    <link>https://blog.romes.pt/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#unsure-calculator" id="toc-unsure-calculator"><span class="toc-section-number">1</span> Unsure Calculator</a>
@@ -1656,12 +1656,12 @@ conditional probabilities and because we only ever use normal distributions.<a h
 </section>
 ]]></description>
     <pubDate>Fri, 25 Apr 2025 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</guid>
+    <guid>https://blog.romes.pt/posts/2025-04-25-unsure-calculator-in-100-lines-of-haskell.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Planning Weekly Workouts in 100 lines of Haskell</title>
-    <link>http://alt-romes.github.io/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</link>
+    <link>https://blog.romes.pt/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#a-workout-planner-in-100-lines-of-haskell" id="toc-a-workout-planner-in-100-lines-of-haskell"><span class="toc-section-number">1</span> A workout planner in 100 lines of Haskell</a></li>
@@ -1849,12 +1849,12 @@ schedule.</p>
 <span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>Dom. Push day, Long run</span></code></pre></div>
 ]]></description>
     <pubDate>Wed, 14 Aug 2024 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</guid>
+    <guid>https://blog.romes.pt/posts/2024-08-14-planning-a-workout-week-with-100-lines-of-haskell.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Calling Haskell from Swift</title>
-    <link>http://alt-romes.github.io/posts/2024-04-02-calling-haskell-from-swift.html</link>
+    <link>https://blog.romes.pt/posts/2024-04-02-calling-haskell-from-swift.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#introduction" id="toc-introduction"><span class="toc-section-number">1</span> Introduction</a></li>
@@ -2279,12 +2279,12 @@ work on Swift x Haskell interoperability with the goal of developing native
 macOS/iOS/etc applications, visit <a href="https://github.com/sponsors/alt-romes">my GitHub sponsors page</a>.</p>
 ]]></description>
     <pubDate>Tue, 02 Apr 2024 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2024-04-02-calling-haskell-from-swift.html</guid>
+    <guid>https://blog.romes.pt/posts/2024-04-02-calling-haskell-from-swift.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Computed Properties for Haskell Records</title>
-    <link>http://alt-romes.github.io/posts/2023-11-30-computed-properties-for-haskell-records.html</link>
+    <link>https://blog.romes.pt/posts/2023-11-30-computed-properties-for-haskell-records.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#records-in-haskell" id="toc-records-in-haskell"><span class="toc-section-number">1</span> Records in Haskell</a>
@@ -2447,12 +2447,12 @@ It is probably also a Haskell anti-pattern for some!</p>
 is anyone out there doing this?</p>
 ]]></description>
     <pubDate>Thu, 30 Nov 2023 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2023-11-30-computed-properties-for-haskell-records.html</guid>
+    <guid>https://blog.romes.pt/posts/2023-11-30-computed-properties-for-haskell-records.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Creating a macOS app with Haskell and Swift</title>
-    <link>http://alt-romes.github.io/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</link>
+    <link>https://blog.romes.pt/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#hello-swift-its-haskell" id="toc-hello-swift-its-haskell"><span class="toc-section-number">1</span> Hello, Swift, it’s Haskell!</a>
@@ -2996,12 +2996,12 @@ page</a>.</p>
 </ul>
 ]]></description>
     <pubDate>Fri, 10 Nov 2023 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</guid>
+    <guid>https://blog.romes.pt/posts/2023-11-10-creating-a-macos-app-with-haskell-and-swift.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Introducing ghc-toolchain to GHC</title>
-    <link>http://alt-romes.github.io/posts/2023-10-02-ghc-toolchain.html</link>
+    <link>https://blog.romes.pt/posts/2023-10-02-ghc-toolchain.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#compiler-toolchains" id="toc-compiler-toolchains"><span class="toc-section-number">1</span> Compiler Toolchains</a></li>
@@ -3192,12 +3192,12 @@ implementation of other features, please
 <a href="mailto:info@well-typed.com">get in touch</a>.</p>
 ]]></description>
     <pubDate>Mon, 02 Oct 2023 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2023-10-02-ghc-toolchain.html</guid>
+    <guid>https://blog.romes.pt/posts/2023-10-02-ghc-toolchain.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Writing prettier Haskell with Unicode Syntax and Vim</title>
-    <link>http://alt-romes.github.io/posts/2023-06-21-haskell-unicode-syntax-vim.html</link>
+    <link>https://blog.romes.pt/posts/2023-06-21-haskell-unicode-syntax-vim.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#haskells-unicode-syntax-extension" id="toc-haskells-unicode-syntax-extension"><span class="toc-section-number">1</span> Haskell’s Unicode Syntax Extension</a></li>
@@ -3287,12 +3287,12 @@ Haskell programs. I’d argue it’s as fast to write</p>
 <p>while the former is arguably more aesthetically pleasing.</p>
 ]]></description>
     <pubDate>Wed, 21 Jun 2023 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2023-06-21-haskell-unicode-syntax-vim.html</guid>
+    <guid>https://blog.romes.pt/posts/2023-06-21-haskell-unicode-syntax-vim.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Monthly Update on a Haskell Game Engine</title>
-    <link>http://alt-romes.github.io/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</link>
+    <link>https://blog.romes.pt/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#ghengin" id="toc-ghengin"><span class="toc-section-number">1</span> Ghengin</a>
@@ -3492,12 +3492,12 @@ at the time of writing, is a gradient editor for the in game GUI (Fig. 1).</p>
 </section>
 ]]></description>
     <pubDate>Sun, 01 Jan 2023 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</guid>
+    <guid>https://blog.romes.pt/posts/2023-01-01-monthly-update-on-a-haskell-game-engine.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Equality Saturation in Haskell, a tutorial</title>
-    <link>http://alt-romes.github.io/posts/2022-08-23-a-first-hegg-tutorial.html</link>
+    <link>https://blog.romes.pt/posts/2022-08-23-a-first-hegg-tutorial.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#symbolic-maths-in-e-graphs" id="toc-symbolic-maths-in-e-graphs"><span class="toc-section-number">1</span> Symbolic Maths in E-graphs</a>
@@ -3721,12 +3721,12 @@ For example, using just the e-graphs from <code>Data.Equality.Graph</code> to im
 pattern match checker (https://gitlab.haskell.org/ghc/ghc/-/issues/19272).</p>
 ]]></description>
     <pubDate>Tue, 23 Aug 2022 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/2022-08-23-a-first-hegg-tutorial.html</guid>
+    <guid>https://blog.romes.pt/posts/2022-08-23-a-first-hegg-tutorial.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Graphical Applications in Haskell with FRP and Reflex</title>
-    <link>http://alt-romes.github.io/posts/lectures/2022-07-10-frp.html</link>
+    <link>https://blog.romes.pt/posts/lectures/2022-07-10-frp.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#functional-reactive-programming" id="toc-functional-reactive-programming"><span class="toc-section-number">1</span> Functional Reactive Programming</a>
@@ -4162,12 +4162,12 @@ do these logic-defying things.</p>
 <!-- Ask John to review this? -->
 ]]></description>
     <pubDate>Sun, 10 Jul 2022 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/lectures/2022-07-10-frp.html</guid>
+    <guid>https://blog.romes.pt/posts/lectures/2022-07-10-frp.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Graphical Applications in Haskell with MVC and Gloss</title>
-    <link>http://alt-romes.github.io/posts/lectures/2022-06-27-mvc-gloss.html</link>
+    <link>https://blog.romes.pt/posts/lectures/2022-06-27-mvc-gloss.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#mvc" id="toc-mvc"><span class="toc-section-number">1</span> MVC</a></li>
@@ -4534,12 +4534,12 @@ types get us a clearer distinction between the three.</p>
 <!-- higher order functions that control events and time -->
 ]]></description>
     <pubDate>Mon, 27 Jun 2022 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/lectures/2022-06-27-mvc-gloss.html</guid>
+    <guid>https://blog.romes.pt/posts/lectures/2022-06-27-mvc-gloss.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Haskell 102 Lecture Notes</title>
-    <link>http://alt-romes.github.io/posts/lectures/2022-05-08-lecture-2.html</link>
+    <link>https://blog.romes.pt/posts/lectures/2022-05-08-lecture-2.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#functions-types-currying-partial-application-higher-order-functions" id="toc-functions-types-currying-partial-application-higher-order-functions"><span class="toc-section-number">1</span> Functions Types, Currying, Partial application, Higher-order functions</a></li>
@@ -4842,12 +4842,12 @@ but in reality has kind <code>*</code>.</p>
 <p>Suggested reading: <a href="https://www.cis.upenn.edu/~cis194/spring13/lectures/05-type-classes.html">Type Classes</a></p>
 ]]></description>
     <pubDate>Sun, 08 May 2022 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/lectures/2022-05-08-lecture-2.html</guid>
+    <guid>https://blog.romes.pt/posts/lectures/2022-05-08-lecture-2.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 <item>
     <title>Haskell 101 Lecture Notes</title>
-    <link>http://alt-romes.github.io/posts/lectures/2022-05-04-lecture.html</link>
+    <link>https://blog.romes.pt/posts/lectures/2022-05-04-lecture.html</link>
     <description><![CDATA[<div class="toc"><div class="header">Contents</div>
 <ul>
 <li><a href="#functions-computations-abstraction-and-application" id="toc-functions-computations-abstraction-and-application"><span class="toc-section-number">1</span> Functions, Computations: Abstraction and application</a></li>
@@ -5007,7 +5007,7 @@ well (<code>Type</code>).</p>
 <p>To watch on kinds: <a href="https://youtu.be/JleVecHAad4">An introduction to Haskell’s kinds</a></p>
 ]]></description>
     <pubDate>Wed, 04 May 2022 00:00:00 UT</pubDate>
-    <guid>http://alt-romes.github.io/posts/lectures/2022-05-04-lecture.html</guid>
+    <guid>https://blog.romes.pt/posts/lectures/2022-05-04-lecture.html</guid>
     <dc:creator>Rodrigo Mesquita</dc:creator>
 </item>
 

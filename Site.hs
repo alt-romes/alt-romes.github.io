@@ -79,6 +79,10 @@ main = hakyllWith config $ do
         compile $
             makeItem (styleToCss pandocCodeStyle)
 
+    create ["CNAME"] $ do
+        route   idRoute
+        compile $ makeItem ("blog.romes.pt\n" :: String)
+
     -- Copy favicons to website root
     match "favicon/*" $ do
         route $ customRoute (takeFileName . toFilePath)
@@ -364,7 +368,7 @@ feedConfiguration = FeedConfiguration
     , feedDescription = "Romes' Blog RSS Feed"
     , feedAuthorName  = "Rodrigo Mesquita"
     , feedAuthorEmail = "rodrigo.m.mesquita@gmail.com"
-    , feedRoot        = "http://alt-romes.github.io"
+    , feedRoot        = "https://blog.romes.pt"
     }
 
 renderTagCloudLink :: Double -> Double -> String -> String -> Int -> Int -> Int -> String
