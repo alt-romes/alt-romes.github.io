@@ -321,19 +321,26 @@ pandocCompilerS = do
             , writerTemplate        = if useToc then Just tocTemplate else Nothing
             }
 
--- | Custom style inspired by mexican-light
+-- | Rosé Pine Dawn
 pandocCodeStyle :: Style
 pandocCodeStyle = Style {..}
     where
         tokenStyles =
-            CommentTok =: color "#b8b8b8" <>
-            KeywordTok =: defStyle { tokenColor = toColor @String "#96609e", tokenBold = True } <>
-            DataTypeTok =: color "#96609e" <>
-            DecValTok =: color "#dc9656" <>
-            StringTok =: color "#538947" <>
-            CharTok =: color "#538947"
-        defaultColor = toColor @String "#383838"
-        backgroundColor = toColor @String "#f8f8f8"
+            CommentTok =: (color "#9893a5") { tokenItalic = True } <>
+            KeywordTok =: (color "#286983") { tokenBold = True } <>
+            ControlFlowTok =: (color "#286983") { tokenBold = True } <>
+            DataTypeTok =: color "#56949f" <>
+            FunctionTok =: color "#d7827e" <>
+            StringTok =: color "#ea9d34" <>
+            CharTok =: color "#ea9d34" <>
+            DecValTok =: color "#ea9d34" <>
+            BaseNTok =: color "#ea9d34" <>
+            FloatTok =: color "#ea9d34" <>
+            OperatorTok =: color "#b4637a" <>
+            OtherTok =: color "#907aa9" <>
+            VariableTok =: color "#907aa9"
+        defaultColor = toColor @String "#575279"
+        backgroundColor = toColor @String "#faf4ed"
         lineNumberColor = Nothing
         lineNumberBackgroundColor = Nothing
         color c = defStyle { tokenColor = toColor @String c }

@@ -28,13 +28,20 @@ pre.numberSource code > span > a:first-child::before
   }
 pre.numberSource { margin-left: 3em;  padding-left: 4px; }
 div.sourceCode
-  { color: #383838; background-color: #f8f8f8; }
+  { color: #575279; background-color: #faf4ed; }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-code span.ch { color: #538947; } /* Char */
-code span.co { color: #b8b8b8; } /* Comment */
-code span.dt { color: #96609e; } /* DataType */
-code span.dv { color: #dc9656; } /* DecVal */
-code span.kw { color: #96609e; font-weight: bold; } /* Keyword */
-code span.st { color: #538947; } /* String */
+code span.bn { color: #ea9d34; } /* BaseN */
+code span.cf { color: #286983; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #ea9d34; } /* Char */
+code span.co { color: #9893a5; font-style: italic; } /* Comment */
+code span.dt { color: #56949f; } /* DataType */
+code span.dv { color: #ea9d34; } /* DecVal */
+code span.fl { color: #ea9d34; } /* Float */
+code span.fu { color: #d7827e; } /* Function */
+code span.kw { color: #286983; font-weight: bold; } /* Keyword */
+code span.op { color: #b4637a; } /* Operator */
+code span.ot { color: #907aa9; } /* Other */
+code span.st { color: #ea9d34; } /* String */
+code span.va { color: #907aa9; } /* Variable */
